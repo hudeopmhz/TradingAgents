@@ -27,6 +27,7 @@ from tradingagents.agents.utils.agent_utils import (
     get_verified_market_snapshot,
     resolve_instrument_identity,
 )
+from tradingagents.agents import gold_trader
 from tradingagents.agents.utils.memory import TradingMemoryLog
 from tradingagents.dataflows.config import set_config
 from tradingagents.dataflows.utils import safe_ticker_component
@@ -100,6 +101,12 @@ class TradingAgentsGraph:
 
         # Create tool nodes
         self.tool_nodes = self._create_tool_nodes()
+        
+        # Add gold trader to the tool nodes for XAUUSD analysis
+        self.tool_nodes["gold"] = ToolNode([
+            gold_trader.get_gold_indicators,
+            gold_trader.get_gold_data_online,
+        ])
 
         # Initialize components
         self.conditional_logic = ConditionalLogic(
@@ -198,6 +205,10 @@ class TradingAgentsGraph:
                     get_income_statement,
                 ]
             ),
+            "gold": ToolNode([
+                gold_trader.get_gold_indicators,
+                gold_trader.get_gold_data_online,
+            ])
         }
 
     def _resolve_benchmark(self, ticker: str) -> str:
